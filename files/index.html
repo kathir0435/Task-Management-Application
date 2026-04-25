@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskFlow — Task Management App</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ===== AUTH SCREEN ===== -->
+  <div id="auth-screen">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="auth-logo-icon">
+          <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+        </div>
+        <span class="auth-logo-text">TaskFlow</span>
+      </div>
+      <div class="auth-title">Welcome back</div>
+      <div class="auth-sub">Sign in to continue managing your tasks</div>
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchAuthTab('login')">Sign in</button>
+        <button class="auth-tab" onclick="switchAuthTab('register')">Register</button>
+      </div>
+
+      <!-- Login Form -->
+      <div id="login-form">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="login-email" placeholder="you@example.com" value="alex@demo.com" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="login-pass" placeholder="••••••••" value="demo123" />
+        </div>
+        <button class="btn btn-primary btn-block" onclick="handleLogin()">Sign in</button>
+      </div>
+
+      <!-- Register Form -->
+      <div id="register-form" style="display:none">
+        <div class="form-group">
+          <label>Name</label>
+          <input type="text" id="reg-name" placeholder="Your name" />
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="reg-email" placeholder="you@example.com" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="reg-pass" placeholder="Create password" />
+        </div>
+        <div class="form-group">
+          <label>Role</label>
+          <select id="reg-role">
+            <option value="member">Member</option>
+            <option value="admin">Admin</option>
+            <option value="viewer">Viewer</option>
+          </select>
+        </div>
+        <button class="btn btn-primary btn-block" onclick="handleRegister()">Create account</button>
+      </div>
+
+      <!-- Demo Users -->
+      <div class="demo-users">
+        <div class="demo-label">Quick demo</div>
+        <div class="demo-chips">
+          <div class="demo-chip" onclick="quickLogin('alex@demo.com','demo123')">Alex (Admin)</div>
+          <div class="demo-chip" onclick="quickLogin('sara@demo.com','demo123')">Sara (Member)</div>
+          <div class="demo-chip" onclick="quickLogin('jay@demo.com','demo123')">Jay (Viewer)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MAIN APP ===== -->
+  <div id="app" style="display:none">
+    <div class="layout">
+
+      <!-- Sidebar -->
+      <div class="sidebar">
+        <div class="sidebar-logo">
+          <div class="sidebar-logo-icon">
+            <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+          </div>
+          <span class="sidebar-logo-text">TaskFlow</span>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-section-label">Navigation</div>
+          <button class="nav-item active" id="nav-dashboard" onclick="navigateTo('dashboard')">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+            Dashboard
+          </button>
+          <button class="nav-item" id="nav-tasks" onclick="navigateTo('tasks')">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+            All Tasks
+            <span class="nav-badge" id="pending-badge">0</span>
+          </button>
+          <button class="nav-item" id="nav-profile" onclick="navigateTo('profile')">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+            Profile
+          </button>
+        </div>
+        <div class="sidebar-bottom">
+          <div class="user-chip" onclick="navigateTo('profile')">
+            <div class="avatar" id="sidebar-avatar">A</div>
+            <div class="user-info">
+              <div class="user-name" id="sidebar-name">Alex</div>
+              <div class="user-role" id="sidebar-role">Admin</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Content -->
+      <div class="main">
+        <!-- Top Bar -->
+        <div class="topbar">
+          <div class="page-title" id="page-title">Dashboard</div>
+          <div class="topbar-actions">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+              <input type="text" placeholder="Search tasks…" id="search-input" oninput="renderTasks()" />
+            </div>
+            <button class="btn btn-primary" onclick="openModal()">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+              New Task
+            </button>
+            <button class="btn btn-ghost" onclick="logout()">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+              Logout
+            </button>
+          </div>
+        </div>
+
+        <!-- Dashboard Page -->
+        <div class="content" id="page-dashboard">
+          <div class="stats-grid" id="stats-grid"></div>
+          <div class="ai-panel" id="ai-panel">
+            <div class="ai-header" onclick="toggleAI()">
+              <div class="ai-dot"></div>
+              <span class="ai-title">AI Assistant — ask anything about your tasks</span>
+              <svg id="ai-chevron" viewBox="0 0 24 24" fill="currentColor" style="width:16px;height:16px;color:var(--text3);transition:.2s"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+            </div>
+            <div class="ai-body" id="ai-body" style="display:none">
+              <div class="ai-input-row">
+                <input type="text" id="ai-input" placeholder="e.g. Summarize my overdue tasks, suggest priorities…" onkeydown="if(event.key==='Enter')askAI()" />
+                <button class="btn btn-primary" onclick="askAI()" id="ai-btn">Ask</button>
+              </div>
+              <div class="ai-response" id="ai-response" style="display:none"></div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem">
+            <div style="font-size:13px;font-weight:500">Recent Tasks</div>
+            <button class="btn btn-ghost" style="font-size:12px;padding:5px 10px" onclick="navigateTo('tasks')">View all</button>
+          </div>
+          <div id="recent-tasks"></div>
+        </div>
+
+        <!-- Tasks Page -->
+        <div class="content" id="page-tasks" style="display:none">
+          <div class="filters" id="filters">
+            <button class="filter-chip active" onclick="setFilter('all',this)">All</button>
+            <button class="filter-chip" onclick="setFilter('todo',this)">To-do</button>
+            <button class="filter-chip" onclick="setFilter('inprogress',this)">In Progress</button>
+            <button class="filter-chip" onclick="setFilter('done',this)">Done</button>
+            <div class="filter-sep"></div>
+            <select class="filter-select" id="priority-filter" onchange="renderTasks()">
+              <option value="">All Priorities</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+            <select class="filter-select" id="category-filter" onchange="renderTasks()">
+              <option value="">All Categories</option>
+              <option value="Work">Work</option>
+              <option value="Personal">Personal</option>
+              <option value="Design">Design</option>
+              <option value="Dev">Dev</option>
+              <option value="Marketing">Marketing</option>
+            </select>
+          </div>
+          <div class="tasks-header">
+            <div class="tasks-count" id="tasks-count">0 tasks</div>
+            <div style="margin-left:auto;display:flex;gap:6px">
+              <button class="btn btn-ghost" style="font-size:12px;padding:5px 10px" onclick="sortTasks('dueDate')">Sort by date</button>
+              <button class="btn btn-ghost" style="font-size:12px;padding:5px 10px" onclick="sortTasks('priority')">Sort by priority</button>
+            </div>
+          </div>
+          <div id="task-list" class="task-list"></div>
+        </div>
+
+        <!-- Profile Page -->
+        <div class="content" id="page-profile" style="display:none">
+          <div class="profile-grid">
+            <div>
+              <div class="profile-card">
+                <div class="profile-avatar" id="prof-avatar">A</div>
+                <div class="profile-name" id="prof-name">Alex</div>
+                <div class="profile-email" id="prof-email">alex@demo.com</div>
+                <div style="margin-top:.6rem">
+                  <span class="tag" id="prof-role-tag" style="background:var(--accent-bg);color:var(--accent2)">Admin</span>
+                </div>
+                <div class="profile-stats">
+                  <div class="profile-stat"><div class="profile-stat-n" id="prof-total">0</div><div class="profile-stat-l">Total</div></div>
+                  <div class="profile-stat"><div class="profile-stat-n" id="prof-done">0</div><div class="profile-stat-l">Done</div></div>
+                  <div class="profile-stat"><div class="profile-stat-n" id="prof-open">0</div><div class="profile-stat-l">Open</div></div>
+                </div>
+                <button class="btn btn-danger btn-block" style="margin-top:1.2rem;font-size:12px" onclick="logout()">Sign out</button>
+              </div>
+            </div>
+            <div>
+              <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem">
+                <div style="font-size:15px;font-weight:600;margin-bottom:1.2rem">Edit Profile</div>
+                <div class="form-group"><label>Display Name</label><input type="text" id="edit-name" /></div>
+                <div class="form-group"><label>Email</label><input type="email" id="edit-email" /></div>
+                <div class="form-group"><label>New Password</label><input type="password" id="edit-pass" placeholder="Leave blank to keep current" /></div>
+                <button class="btn btn-primary" onclick="saveProfile()">Save changes</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /.main -->
+    </div><!-- /.layout -->
+  </div><!-- /#app -->
+
+  <!-- Task Modal -->
+  <div class="modal-overlay" id="task-modal" style="display:none" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title" id="modal-title">New Task</div>
+        <button class="icon-btn" onclick="closeModal()">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-task-id" />
+        <div class="form-group"><label>Title *</label><input type="text" id="task-title" placeholder="What needs to be done?" /></div>
+        <div class="form-group"><label>Description</label><textarea id="task-desc" placeholder="Add details, notes, links…"></textarea></div>
+        <div class="form-row">
+          <div class="form-group"><label>Status</label>
+            <select id="task-status">
+              <option value="todo">To-do</option>
+              <option value="inprogress">In Progress</option>
+              <option value="done">Done</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Priority</label>
+            <select id="task-priority">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Category</label>
+            <select id="task-category">
+              <option>Work</option><option>Personal</option><option>Design</option><option>Dev</option><option>Marketing</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Due Date</label><input type="date" id="task-due" /></div>
+        </div>
+        <div class="form-footer">
+          <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="saveTask()">Save Task</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="js/state.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/tasks.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
